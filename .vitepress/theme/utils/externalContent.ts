@@ -1,7 +1,7 @@
 import { computed, reactive, ref } from 'vue'
 
-// Individual choices stay with the viewer; an explicit all-content choice lasts
-// for the current tab's session and is restored after the app has mounted.
+// Individual choices stay with the viewer; an explicit all-content choice is
+// remembered in this browser and restored after the app has mounted.
 const ALL_CONTENT_CONSENT_KEY = 'external-content-consent'
 const activeViewers = reactive(new Set<string>())
 export const allExternalContentAllowed = ref(false)
@@ -10,15 +10,27 @@ export const activeExternalContentCount = computed(() => activeViewers.size)
 
 export function restoreExternalContentConsent() {
   try {
-    allExternalContentAllowed.value = sessionStorage.getItem(ALL_CONTENT_CONSENT_KEY) === 'all'
+    allExternalContentAllowed.value = localStorage.getItem(ALL_CONTENT_CONSENT_KEY) === 'all'
   } catch { /* Consent still works in memory when browser storage is unavailable. */ }
+}
+
+export function syncExternalContentConsent(event: StorageEvent) {
+  if (event.key !== ALL_CONTENT_CONSENT_KEY && event.key !== null) return
+  try {
+    if (event.storageArea !== localStorage) return
+  } catch { return }
+
+  restoreExternalContentConsent()
+  // Also unload individually enabled viewers when consent is cleared elsewhere.
+  externalContentConsentVersion.value += 1
 }
 
 export function allowAllExternalContent() {
   allExternalContentAllowed.value = true
   // Re-enable any viewers that were individually unloaded since the last choice.
   externalContentConsentVersion.value += 1
-  try { sessionStorage.setItem(ALL_CONTENT_CONSENT_KEY, 'all') } catch {}
+  try { localStorage.setItem(ALL_CONTENT_CONSENT_KEY, 'all') } catch {}
+  try { sessionStorage.removeItem(ALL_CONTENT_CONSENT_KEY) } catch {}
 }
 
 export function setExternalContentActive(id: string, active: boolean) {
@@ -29,6 +41,7 @@ export function setExternalContentActive(id: string, active: boolean) {
 export function disableExternalContent() {
   allExternalContentAllowed.value = false
   externalContentConsentVersion.value += 1
+  try { localStorage.removeItem(ALL_CONTENT_CONSENT_KEY) } catch {}
   try { sessionStorage.removeItem(ALL_CONTENT_CONSENT_KEY) } catch {}
 }
 

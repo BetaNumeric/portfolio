@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algorithmic Drawing — SVG studio</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #232321; background: #f2f1ed; }
+    body { max-width: 1120px; margin: auto; padding: 28px 20px; }
+    h1 { font-size: 1.6rem; font-weight: 550; margin: 0 0 8px; }
+    p { color: #62625c; line-height: 1.5; }
+    form { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin: 24px 0 16px; }
+    #export-settings { padding-top: 18px; border-top: 1px solid #d2d2c9; }
+    label { display: grid; gap: 6px; font-size: .85rem; }
+    input, select, button { font: inherit; border: 1px solid #c6c6bd; border-radius: 5px; background: #fff; padding: 9px 12px; }
+    input[type="number"] { width: 80px; }
+    button { cursor: pointer; }
+    button:hover { background: #e8e8df; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #707b9c; outline-offset: 3px; }
+    #export { background: #242f29; color: white; border-color: #242f29; }
+    #export:hover { background: #3d4d42; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .checkbox { display: flex; align-items: center; min-height: 38px; }
+    [hidden] { display: none !important; }
+    #status { font-size: .9rem; }
+    #drawing-surface { max-width: 100%; width: fit-content; margin-top: 18px; border: 1px solid #d2d2c9; background: white; }
+    canvas { display: block; max-width: 100%; height: auto !important; }
+    .note { font-size: .85rem; max-width: 75ch; }
+  </style>
+</head>
+<body>
+  <h1>Algorithmic Drawing</h1>
+  <p>A standalone copy of the p5.js sketches, with vector export.</p>
+  <form id="settings">
+    <label>Sketch
+      <select id="sketch">
+        <option value="collision">Collision drawing</option>
+        <option value="squares">Animated squares</option>
+        <option value="plotter">Plotter drawing</option>
+      </select>
+    </label>
+    <label>Width (px)<input id="width" type="number" min="200" max="4096" step="1" value="1000" required></label>
+    <label>Height (px)<input id="height" type="number" min="200" max="4096" step="1" value="1000" required></label>
+    <label id="state-setting">Starting pattern
+      <select id="state">
+        <option value="0">Random / grid</option>
+        <option value="1" selected>From the edges</option>
+        <option value="2">Square grid</option>
+        <option value="3">Circle</option>
+        <option value="4">Diagonal</option>
+        <option value="5">Wave</option>
+      </select>
+    </label>
+    <label id="pen-setting" class="checkbox" hidden><input id="parallel" type="checkbox"> Draw all squares at once</label>
+    <button type="submit">Restart / apply</button>
+  </form>
+  <form id="export-settings">
+    <label>SVG format
+      <select id="export-mode">
+        <option value="plotter">Plotter — black strokes</option>
+        <option value="artwork">Illustrator — original colors</option>
+      </select>
+    </label>
+    <label>Drawing width (mm)<input id="export-width" type="number" min="1" max="2000" step="0.1" value="210" required></label>
+    <label id="pen-width-setting">Pen width (mm)<input id="pen-width" type="number" min="0.05" max="5" step="0.05" value="0.3" required></label>
+    <label>Simplification
+      <select id="simplification">
+        <option value="0">Keep every corner</option>
+        <option value="0.1" selected>Light — 0.1 px</option>
+        <option value="0.25">Medium — 0.25 px</option>
+        <option value="0.5">Strong — 0.5 px</option>
+      </select>
+    </label>
+    <label id="background-setting" class="checkbox" hidden><input id="export-background" type="checkbox" checked> Include background</label>
+  </form>
+  <div class="actions">
+    <button id="pause" type="button" aria-pressed="false">Pause</button>
+    <button id="export" type="submit" form="export-settings">Export SVG</button>
+    <span id="status" role="status" aria-live="polite">Starting…</span>
+  </div>
+  <p class="note" id="hint">Click the collision drawing to cycle through its six starting patterns.</p>
+  <div id="drawing-surface" aria-label="Drawing preview"></div>
+  <p class="note">Pause to choose a moment. Export joins pen movements into paths and removes redundant points.
+    Plotter exports contain black strokes with no background or hidden borders. The height follows the canvas proportions.
+    Simplification is measured in canvas pixels; keep every corner for the closest geometry.
+    Changing drawing settings or restarting clears the drawing. Export settings can be changed without restarting.</p>
+  <script src="../../public/vendor/p5/p5.js"></script>
+  <script src="svg-recorder.js"></script>
+  <script src="algorithmic_drawing.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>

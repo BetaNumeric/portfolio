@@ -72,7 +72,7 @@ onBeforeUnmount(() => setExternalContentActive(id, false))
           Allow all external content
         </button>
       </div>
-      <p :id="`${id}-scope`" class="external-content__scope">Allow all applies site-wide for this tab. Withdraw in the footer.</p>
+      <p :id="`${id}-scope`" class="external-content__scope">Allow all applies site-wide and is remembered in this browser. Withdraw in the footer.</p>
       <div class="external-content__links">
         <a :href="withBase('/datenschutz#externe-inhalte')">Privacy details</a>
         <a :href="externalUrl" target="_blank" rel="noopener noreferrer">Open externally ↗</a>

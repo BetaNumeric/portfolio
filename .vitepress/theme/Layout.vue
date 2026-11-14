@@ -7,7 +7,7 @@ import AlgorithmicDrawingEmbed from './components/AlgorithmicDrawingEmbed.vue'
 import LumaHeroEmbed from './components/LumaHeroEmbed.vue'
 import { installArrowKeyScroll } from './utils/arrowKeyScroll'
 import { installSmoothWheelScroll } from './utils/smoothWheelScroll'
-import { activeExternalContentCount, allExternalContentAllowed, disableExternalContent, restoreExternalContentConsent } from './utils/externalContent'
+import { activeExternalContentCount, allExternalContentAllowed, disableExternalContent, restoreExternalContentConsent, syncExternalContentConsent } from './utils/externalContent'
 
 const interactiveHomeHeroUnavailable = ref(false)
 const forceSimpleHomeHero = ref(false)
@@ -481,6 +481,7 @@ const updateTheme = (savePreference = false) => {
 
 onMounted(() => {
   restoreExternalContentConsent()
+  window.addEventListener('storage', syncExternalContentConsent)
   let savedTheme: string | null = null
   try { savedTheme = sessionStorage.getItem('theme') } catch {}
   if (savedTheme) {
@@ -549,6 +550,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('storage', syncExternalContentConsent)
   closeLightbox(false)
   removeArrowKeyScroll?.()
   removeArrowKeyScroll = null
