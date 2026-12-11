@@ -6,7 +6,7 @@ description: Informationen zum Datenschutz, Hosting und zu optionalen externen I
 
 # Datenschutzerklärung
 
-Stand: 14. November 2026
+Stand: 10. Dezember 2026
 
 ## Verantwortlicher
 
@@ -54,9 +54,9 @@ Die Speicherung erfolgt für die von Ihnen gewünschte Darstellungsfunktion gem�
 
 ## Externe Inhalte
 
-Auf einigen Projektseiten können Sie Videos, Karten, 3D-Modelle, virtuelle Rundgänge oder interaktive Projektansichten aktivieren. Diese Inhalte sind zunächst blockiert, sofern keine gespeicherte Freigabe vorliegt. Mit „Load this content“ erlauben Sie nur den jeweiligen Inhalt. Mit „Allow all external content“ erlauben Sie alle unten genannten externen Dienste auf dieser Website. Diese Auswahl wird in Ihrem Browser für spätere Besuche gespeichert und gilt für alle Seiten der Website. Sie können die übrigen Seiteninhalte auch ohne diese Einwilligung lesen.
+Auf einigen Projektseiten können Sie Videos, Karten, 3D-Modelle, virtuelle Rundgänge oder interaktive Projektansichten aktivieren. Diese Inhalte sind zunächst blockiert, sofern keine gespeicherte Freigabe vorliegt. Mit „Load this content“ erlauben Sie nur den jeweiligen Inhalt. Mit „Always allow external content“ erlauben Sie alle unten genannten externen Dienste auf dieser Website. Diese Auswahl wird in Ihrem Browser für spätere Besuche gespeichert und gilt für alle Seiten der Website. Sie können die übrigen Seiteninhalte auch ohne diese Einwilligung lesen.
 
-Durch das Aktivieren willigen Sie in die Verbindung zu den im Hinweis genannten Diensten und die damit verbundene Übermittlung Ihrer IP-Adresse sowie Browser- und Geräteinformationen ein. Die Dienste können weitere Ressourcen laden, Nutzungsdaten erfassen und Cookies oder ähnliche Technologien einsetzen. Wenn Sie beim jeweiligen Dienst angemeldet sind, kann dieser die Nutzung gegebenenfalls Ihrem Konto zuordnen. Die Einwilligung für die Einbindung beruht auf Art. 6 Abs. 1 lit. a DSGVO und, soweit auf Informationen im Endgerät zugegriffen wird, § 25 Abs. 1 TDDDG.
+Durch das Aktivieren willigen Sie in die Verbindung zu den für den jeweiligen Inhalt verwendeten Diensten und die damit verbundene Übermittlung Ihrer IP-Adresse sowie Browser- und Geräteinformationen ein. Die Dienste können weitere Ressourcen laden, Nutzungsdaten erfassen und Cookies oder ähnliche Technologien einsetzen. Wenn Sie beim jeweiligen Dienst angemeldet sind, kann dieser die Nutzung gegebenenfalls Ihrem Konto zuordnen. Die Einwilligung für die Einbindung beruht auf Art. 6 Abs. 1 lit. a DSGVO und, soweit auf Informationen im Endgerät zugegriffen wird, § 25 Abs. 1 TDDDG.
 
 Je nach Projekt können folgende Dienste aktiviert werden:
 
@@ -72,7 +72,9 @@ Je nach Projekt können folgende Dienste aktiviert werden:
 | Eigene Projekte auf GitHub Pages | Interaktive Projektansichten | [GitHub-Datenschutz](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
 | Google Sheets, jsDelivr und RawGit | Datentabellen und Bilder der interaktiven Time-Scale-Ansicht | [Google-Datenschutz](https://policies.google.com/privacy), [jsDelivr-Datenschutz](https://www.jsdelivr.com/terms/privacy-policy); Bildabrufe erfolgen auch über `cdn.rawgit.com` |
 
-Die interaktive Ansicht von Climate Spiral lädt zusätzlich Programmbibliotheken von jsDelivr und Schriftarten von Google Fonts. Auch diese Verbindungen entstehen erst nach Ihrer Freigabe der externen Inhalte. Weitere Informationen: [jsDelivr-Datenschutz](https://www.jsdelivr.com/terms/privacy-policy), [Google-Datenschutz](https://policies.google.com/privacy).
+Die interaktive Ansicht von Climate Spiral wird über GitHub Pages unter `www.climatespiral.com` bereitgestellt und lädt zusätzlich Programmbibliotheken von jsDelivr und Schriftarten von Google Fonts. Diese Verbindungen entstehen erst nach Ihrer Freigabe der externen Inhalte. Weitere Informationen finden Sie bei [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy) und [Google](https://policies.google.com/privacy).
+
+Wenn Sie nach einer Stadt suchen oder eine lokale Temperaturschätzung abrufen, können Suchbegriffe oder Koordinaten an Open-Meteo übermittelt werden. Climate Spiral speichert die Ortsauswahl und abgerufene lokale Temperaturreihen im Browser. Sie können diese Einträge über die Websitedaten von `www.climatespiral.com` löschen. Weitere Informationen finden Sie bei [Open-Meteo](https://open-meteo.com/en/terms#privacy).
 
 Für YouTube wird die Einbettung über `youtube-nocookie.com` verwendet, für Vimeo der Parameter `dnt=1`. Auch diese Varianten werden erst nach Ihrer Einwilligung geladen. YouTube erhält außerdem die Herkunftsadresse der Website (Domain, ohne den Pfad der besuchten Projektseite), die für die Wiedergabe benötigt wird.
 
@@ -80,11 +82,9 @@ Die Dienste können Daten außerhalb der EU bzw. des EWR verarbeiten, insbesonde
 
 ### Einwilligung widerrufen
 
-Die Einzelfreigabe über „Load this content“ gilt nur für den angezeigten Viewer und endet beim Seitenwechsel oder erneuten Laden. Die Freigabe über „Allow all external content“ gilt dagegen auch für weitere Projektseiten und später geöffnete Viewer, einschließlich Videodialogen. Sie wird unter dem Schlüssel `external-content-consent` mit dem Wert `all` im Local Storage gespeichert, damit Ihre ausdrücklich erteilte Freigabe auch in weiteren Tabs und nach dem Schließen und erneuten Öffnen des Browsers erhalten bleibt. Die Auswahl gilt für diese Website im verwendeten Browserprofil und wird von der Website nicht an einen Server übertragen. Ohne diese Auswahl wird keine Einwilligung gespeichert. Ist der Browserspeicher gesperrt, gilt die Freigabe nur im aktuellen Tab bis zum erneuten Laden.
+Die Einzelfreigabe über „Load this content“ gilt nur für den angezeigten Viewer und endet beim Seitenwechsel oder erneuten Laden. Die Freigabe über „Always allow external content“ gilt dagegen auch für weitere Projektseiten und später geöffnete Viewer, einschließlich Videodialogen. Sie wird unter dem Schlüssel `external-content-consent` mit dem Wert `all` im Local Storage gespeichert, damit Ihre ausdrücklich erteilte Freigabe auch in weiteren Tabs und nach dem Schließen und erneuten Öffnen des Browsers erhalten bleibt. Die Auswahl gilt für diese Website im verwendeten Browserprofil und wird von der Website nicht an einen Server übertragen. Ohne diese Auswahl wird keine Einwilligung gespeichert. Ist der Browserspeicher gesperrt, gilt die Freigabe nur im aktuellen Tab bis zum erneuten Laden.
 
 Über „Disable external content“ im Footer können Sie jederzeit alle Freigaben widerrufen. Dadurch werden die eingebundenen Viewer entfernt und die gespeicherte Freigabe gelöscht. Die Funktion steht bei einer Freigabe für alle Dienste auch auf Seiten ohne Viewer zur Verfügung. Änderungen der gespeicherten Freigabe werden auch in anderen geöffneten Tabs dieser Website übernommen. Die Freigabe bleibt gespeichert, bis Sie sie widerrufen oder die Websitedaten im Browser löschen; im privaten Modus endet die Speicherung normalerweise mit dem Schließen der privaten Sitzung.
-
-„Unload content“ am Viewer stoppt nur den gerade angezeigten Inhalt. Eine zuvor erteilte Freigabe für alle Dienste bleibt für die übrigen und künftig geöffneten Inhalte bestehen; um sie insgesamt zu widerrufen, verwenden Sie die Funktion im Footer.
 
 Der Widerruf beendet die weitere Einbindung. Bereits übermittelte Daten werden dadurch nicht zurückgerufen; die Rechtmäßigkeit der Verarbeitung bis zum Widerruf bleibt unberührt. Bereits von einem externen Dienst gespeicherte Cookies können Sie über Ihre Browsereinstellungen entfernen.
 

@@ -27,8 +27,6 @@ export function syncExternalContentConsent(event: StorageEvent) {
 
 export function allowAllExternalContent() {
   allExternalContentAllowed.value = true
-  // Re-enable any viewers that were individually unloaded since the last choice.
-  externalContentConsentVersion.value += 1
   try { localStorage.setItem(ALL_CONTENT_CONSENT_KEY, 'all') } catch {}
   try { sessionStorage.removeItem(ALL_CONTENT_CONSENT_KEY) } catch {}
 }

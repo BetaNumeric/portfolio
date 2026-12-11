@@ -9,7 +9,7 @@ const props = withDefaults(
   defineProps<{
     src: string
     title?: string
-    description?: string
+    externalLink?: string
     darkMode?: boolean | string | null
     layoutPreset?: string | null
     height?: string | null
@@ -19,7 +19,6 @@ const props = withDefaults(
   }>(),
   {
     title: 'Luma embed',
-    description: '',
     darkMode: null,
     layoutPreset: null,
     height: null,
@@ -70,7 +69,7 @@ const heroStyle = computed(() => {
     <ExternalEmbed
       :src="embedSrc"
       :title="title"
-      :description="description"
+      :external-link="externalLink"
       class="luma-hero__frame"
     />
   </section>

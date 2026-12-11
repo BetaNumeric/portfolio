@@ -2,13 +2,13 @@
 layout: project
 title: Climate Spiral
 year: 2026
-description: "An interactive 3D visualization of climate data, with automatic updates and views of seasonal cycles and long-term change."
+description: "An interactive 3D visualization of global and local climate records, with automatic updates and views of seasonal cycles and long-term change."
 tags: [Interactive]
 heroImage: /projects/climate-spiral/temperature_3d.png
 heroComponent: LumaHeroEmbed
-heroEmbedUrl: "https://betanumeric.github.io/climate_spiral/"
+heroEmbedUrl: "https://www.climatespiral.com/?embed=full&play=1"
+heroEmbedExternalLink: "https://www.climatespiral.com/"
 heroEmbedTitle: "Climate Spiral Live Demo"
-heroEmbedDescription: "This demo loads from GitHub Pages, jsDelivr and Google Fonts. These services may use cookies and process your IP/device data outside the EU/EEA."
 heroEmbedHeight: "72vh"
 heroEmbedMinHeight: "500px"
 heroEmbedMobileHeight: "70vh"
@@ -27,11 +27,11 @@ gallery:
   - /projects/climate-spiral/temperature_3d.png
 ---
 
-<ProjectIntro image="/projects/climate-spiral/climate-spiral.mp4" alt="Monthly global temperature anomalies forming a three-dimensional spiral, with more recent years near the top" externalLink="https://betanumeric.github.io/climate_spiral/">
+<ProjectIntro image="/projects/climate-spiral/climate-spiral.mp4" alt="Monthly global temperature anomalies forming a three-dimensional spiral, with more recent years near the top" externalLink="https://www.climatespiral.com/">
 
 **DESCRIPTION**
 
-In this project, I programmed an interactive 3D visualization of climate data. Each turn of the spiral represents a year, with the months arranged around its center and the values determining the distance from it.
+In this project, I programmed an interactive 3D visualization of global and local climate records. Each turn of the spiral represents a year, with the months arranged around its center and the values determining the distance from it.
 
 My goal was to make seasonal patterns and changes over successive years visible within the same form, and to keep the visualization current as new observations become available.
 
@@ -47,9 +47,9 @@ Seen from above, the years overlap like rings, showing how the values change at 
 
 When viewed from the side, the years are separated vertically. The same line becomes a spatial record that can be rotated and examined from different angles. Moving between the views changes which relationships become easiest to see, while the underlying observations stay the same.
 
-The animation draws the record month by month. It can be paused and moved backward or forward, making it possible to look at one part of the record or watch how the whole shape develops over time.
+The animation draws the record one observation at a time. It can be paused or moved backward and forward to examine part of the record or watch how the whole shape develops.
 
-Keeping the data current was also important to me. I set up a [GitHub Actions workflow](https://github.com/BetaNumeric/climate_spiral/blob/main/.github/workflows/update-climate-data.yml) that checks the main climate datasets every week, downloads the latest files, validates them, and saves any changes automatically. The visualization can keep growing with new observations without relying on me to update the data by hand.
+Keeping the data current was also important to me. I set up [GitHub Actions workflows](https://github.com/BetaNumeric/climate_spiral/tree/main/.github/workflows) that check the main datasets every day and save updates after validation. The visualization can keep growing as new observations become available without me having to update the data by hand.
 
 This project sits alongside [Deep Record](/projects/deep-record/), which explores climate history across a much wider time range. Here, I focused on the repeating structure of the year and the changes that accumulate across those repetitions.
 
@@ -65,19 +65,21 @@ The Unwrapped mode opens the circular arrangement into a series of lines, with t
 
 The settings let the user adjust the spacing between years, the thickness of the line, and how it is colored. It can be shown as a shaded tube or a simple line. Colors can follow the values, distinguish older and newer years, or show deviations from a reference period. These options change the appearance of the record without changing its measurements.
 
-The controls at the bottom pause or resume the animation and move through individual months. Space toggles playback, Enter switches between Spiral and Unwrapped, and the Home and End keys move to either end of the record.
+The controls at the bottom pause or resume the animation and step through the record. Space toggles playback, and Enter switches between Spiral and Unwrapped.
 
 </ProjectAccordion>
 
 <ProjectAccordion title="Datasets">
 
-The global temperature view uses NASA GISTEMP and begins in 1880. Its values are temperature anomalies relative to the 1951–1980 average, rather than absolute temperatures.
+The global temperature view uses NASA GISTEMP and begins in 1880. It shows monthly temperature anomalies relative to the 1951–1980 average. The Copernicus ERA5 record can also be viewed day by day, revealing shorter variations within the annual turns.
 
-I also included datasets for land and ocean temperature, sea ice, sea level, CO₂, and methane, as well as an option to explore local temperature records. The records cover different periods, so the length of the visualization changes with the selected dataset.
+I added a Local Temperature view so people can look up places they know. For a city, the app can show a nearby weather station’s record or a local temperature estimate. Searching for a country opens its national average. You can show the monthly temperatures themselves or compare them with the reference average for each month.
 
-![Atmospheric CO₂ measurements from Mauna Loa displayed as a three-dimensional spiral](/projects/climate-spiral/climate_spiral_co2.mp4)
+![Two views of Bremen’s temperature record with years stacked from bottom to top](/projects/climate-spiral/bremen_germany.png)
 
-The different datasets need different units and display scales. A similar radius or color in two views does not mean that their values have the same magnitude or climate effect. CO₂ and methane show concentrations, while sea ice extent and model-estimated ice volume describe different properties of the ice.
+*Local temperature record for Bremen, Germany.*
+
+Other datasets cover land and ocean temperature, sea ice, sea level, CO₂, methane, and ocean surface pH. They span different periods and use different units and scales. The radius and color need to be read against the legend for the selected dataset.
 
 The [data sources and methods](https://github.com/BetaNumeric/climate_spiral/blob/main/docs/data-methods.md) document the records, reference periods, and processing in more detail. The program's information panel also explains the currently selected view.
 
@@ -85,10 +87,12 @@ The [data sources and methods](https://github.com/BetaNumeric/climate_spiral/blo
 
 <ProjectAccordion title="Exporting">
 
-I added an export function so the visualization can also be used outside the interactive program. The form can be downloaded as a GLB model, or the animation can be recorded as a video directly in the browser.
+I added export options so the visualization can also be used outside the interactive program. The spiral can be downloaded as a GLB model or as an editable SVG drawing of the view from above. The animation can also be recorded as a video directly in the browser.
 
 For video exports, the user can choose the resolution and format, include a legend, and build a camera path from different views. Pauses and transitions make it possible to first watch the record appear from above and then move around it to reveal its three-dimensional structure. The camera path can be previewed before recording.
 
-The [live program](https://betanumeric.github.io/climate_spiral/) can also be opened separately, and the code is available on [GitHub](https://github.com/BetaNumeric/climate_spiral).
+A selected view can also be embedded on another site. The embed can show a single spiral or include the full controls, as in the header of this page.
+
+The [live program](https://www.climatespiral.com/) can also be opened separately, and the code is available on [GitHub](https://github.com/BetaNumeric/climate_spiral).
 
 </ProjectAccordion>

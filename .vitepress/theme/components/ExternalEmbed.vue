@@ -8,7 +8,6 @@ const props = withDefaults(defineProps<{
   title?: string
   allow?: string
   providerSrc?: string
-  description?: string
   externalLink?: string
   startMessage?: string
 }>(), {
@@ -37,7 +36,7 @@ const referrerPolicy = computed(() => {
 </script>
 
 <template>
-  <ExternalContentGate :src="providerSrc || embedSrc" :title="title" :description="description" :external-link="externalLink">
+  <ExternalContentGate :src="providerSrc || embedSrc" :title="title" :external-link="externalLink">
     <iframe :src="embedSrc" :title="title" :allow="allow" allowfullscreen :referrerpolicy="referrerPolicy" class="external-embed__frame" @load="handleLoad"></iframe>
   </ExternalContentGate>
 </template>
