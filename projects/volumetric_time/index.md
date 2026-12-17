@@ -7,25 +7,78 @@ tags: [Interactive, Machine]
 heroImage: /projects/volumetric_time/volumetric_mandelbulb_4k.jpg
 previewMedia: /projects/volumetric_time/exhibition_loop.gif
 gallery:
-  - /projects/volumetric_time/example_1.jpg
-  - /projects/volumetric_time/example_2.jpg
-  - /projects/volumetric_time/example_3.jpg
-  - /projects/volumetric_time/example_4.jpg
-  - /projects/volumetric_time/example_5.jpg
-  - /projects/volumetric_time/example_8.jpg
-  - /projects/volumetric_time/example_9.jpg
-  - /projects/volumetric_time/example_10.jpg
-  - /projects/volumetric_time/example_11.jpg
-  - /projects/volumetric_time/example_13.jpg
-  - /projects/volumetric_time/example_15.jpg
   - /projects/volumetric_time/volumetric_mandelbulb.jpg
+  - /projects/volumetric_time/image/mandelbulb_close_up.jpg
+  - /projects/volumetric_time/image/calabi–yau_manifold.jpg
+  - /projects/volumetric_time/image/particle_tree.jpg
 ---
 
-<ProjectIntro image="/projects/volumetric_time/mandelbulb.mp4">
+<script setup lang="ts">
+import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { withBase } from 'vitepress'
+import { projectVideoGalleryKey } from '../../.vitepress/theme/utils/projectVideoGallery'
+
+const videoPath = '/projects/volumetric_time/video/hd'
+const stackedVideos = [
+  { title: 'Meander simulation', src: `${videoPath}/meander.mp4` },
+  { title: 'Conch shell', src: `${videoPath}/conch_shell.mp4` },
+  { title: 'DESI galaxy distribution', src: `${videoPath}/DESI.mp4` },
+  { title: 'Klein bottle', src: `${videoPath}/klein_bottle.mp4` },
+  { title: 'Particle simulation', src: `${videoPath}/particle_rotating_shape.mp4` },
+  { title: 'Solar system', src: `${videoPath}/solar_system.mp4` },
+]
+
+const videoGallery = inject(projectVideoGalleryKey)
+const videoGrid = ref<HTMLElement | null>(null)
+const previewsPaused = ref(false)
+const visibleVideos = new Set<HTMLVideoElement>()
+let playbackObserver: IntersectionObserver | undefined
+
+const updatePreviews = () => {
+  for (const video of visibleVideos) {
+    if (previewsPaused.value || videoGallery?.isOpen.value) {
+      video.pause()
+    } else if (video.paused) {
+      void video.play().catch(() => undefined)
+    }
+  }
+}
+
+watch([previewsPaused, () => videoGallery?.isOpen.value], updatePreviews)
+
+onMounted(() => {
+  previewsPaused.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (typeof IntersectionObserver === 'undefined') return
+
+  const visibleThreshold = 0.25
+
+  playbackObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const video = entry.target as HTMLVideoElement
+      if (entry.intersectionRatio >= visibleThreshold) {
+        visibleVideos.add(video)
+      } else {
+        visibleVideos.delete(video)
+        video.pause()
+      }
+    }
+    updatePreviews()
+  }, { threshold: visibleThreshold })
+
+  videoGrid.value?.querySelectorAll('video').forEach(video => playbackObserver?.observe(video))
+})
+
+onBeforeUnmount(() => {
+  playbackObserver?.disconnect()
+  videoGrid.value?.querySelectorAll('video').forEach(video => video.pause())
+})
+</script>
+
+<ProjectIntro image="/projects/volumetric_time/video/hd/meander_loop.mp4">
 
 **DESCRIPTION**
 
-Volumetric Time is an installation and image-making tool that uses movement and long-exposure photography to create a spatial image.
+Volumetric Time is an installation and image-making tool that uses movement and long-exposure photography to light-paint a spatial image.
 
 </ProjectIntro>
 
@@ -36,6 +89,8 @@ The project began with research into different types of computing. I came across
 I liked the idea of making movements that are too slow to be perceived by humans visible through long-exposure or time-lapse photography. A sequence of photos played in rapid succession gives the illusion of motion due to the persistence of vision. Motion blur, on the other hand, can show the duration of a movement in a single photograph. I wanted to use the third dimension to visualize time in a similar way.
 
 Instead of trying to create persistence of vision in the human eye, the project uses a monitor that slowly moves vertically through space. While the monitor moves, it displays a sequence of image slices. When this movement is photographed with a long exposure, the individual slices accumulate into one image and appear as a three-dimensional volume.
+
+![Mandelbulb close-up](/projects/volumetric_time/video/4k/mandelbulb_close_up.mp4#autoplay)
 
 The focus is not only on seeing a finished 3D shape, but on making the process visible. A two-dimensional image becomes a spatial structure through motion, time, and photography.
 
@@ -48,6 +103,42 @@ For the installation, I wanted this process to be accessible to visitors. Instea
 ![exhibition](/projects/volumetric_time/exhibition_1.jpg)
 
 The workflow of the project can be divided into three parts: creating frame sequences, playing them on the moving display, and capturing the result with long-exposure photography. 3D models, scans, videos, or datasets are first converted into image sequences. These sequences are checked and adjusted with the visualizer, then copied to the Raspberry Pi. The Raspberry Pi controls the lift and displays the correct frame for each height of the monitor. Visitors use the browser-based camera app to capture the movement as a stacked long-exposure image.
+
+</ProjectAccordion>
+
+<ProjectAccordion title="Stacked Videos" default-open>
+
+I recorded the moving display on video and added each frame to the stack of all the frames before it. I saved the stack after each step and turned those intermediate images back into a video, so I could show the volume building up over time.
+
+The final frame contains the whole sequence, like a completed long exposure.
+
+<div class="stacked-video-actions">
+  <p>Select a clip to view it larger.</p>
+  <button type="button" @click="previewsPaused = !previewsPaused">{{ previewsPaused ? 'Play previews' : 'Pause previews' }}</button>
+</div>
+
+<div ref="videoGrid" class="stacked-video-grid">
+  <figure v-for="(video, index) in stackedVideos" :key="video.src">
+    <button
+      type="button"
+      class="gallery-button"
+      :aria-label="`Open ${video.title} in the gallery`"
+      aria-haspopup="dialog"
+      @click="videoGallery?.open(stackedVideos, index, $event)"
+    >
+      <video
+        :src="withBase(video.src)"
+        class="gallery-image"
+        loop
+        muted
+        playsinline
+        preload="none"
+        aria-hidden="true"
+      ></video>
+    </button>
+    <figcaption>{{ video.title }}</figcaption>
+  </figure>
+</div>
 
 </ProjectAccordion>
 
@@ -234,28 +325,34 @@ Rendering controls made it possible to experiment with opacity, darkest and brig
 
 Instead of using the installation for only one type of image, I treated it as a platform for different kinds of spatial and temporal data. I grouped the content into several categories: mathematical shapes, scanned objects, scanned spaces, scientific datasets, CT scans, and time-based video experiments. Each category tested a different way of translating information into a volume.
 
+### Stereographs
+
+For each stereograph, I took two long-exposure photographs of the same sequence. Between exposures, I moved the camera sideways by about the distance between my eyes. I aligned the photographs afterward and swapped their positions, so your left eye sees the image on the right and your right eye sees the image on the left.
+
+**How to view them.** Keep your head level and gently cross your eyes until a third image appears between the two photographs. Let that middle image come into focus. If the two views are difficult to bring together, try moving a little farther from the screen.
+
 ### Shapes
 
 I wanted to show some basic shapes and objects to convey the principles of the process. I added the famous Utah-teapot as an example 3D object to test the setup. 
 I prepared simple shapes such as cubes, spheres, and pyramids, but they felt too plain on their own. To make the slices and movement more visually interesting, I converted some of them into Voronoi structures.
 
-![stereoscopic photo of a Voronoi sphere](/projects/volumetric_time/example_1.jpg)
+![Cross-view stereograph of a Voronoi sphere](/projects/volumetric_time/stereograph/example_1.jpg)
 
 I also generated some more complex, fractal shapes that are difficult to fully grasp in normal renders because their outer structures occlude their interiors. For example, I added a Sierpiński Pyramid, a Menger sponge, a Mandelbulb and Julia set, and KIFS fractals (Kaleidoscopic Iterated Function System).
 
-![stereoscopic photo of a KIFS fractal](/projects/volumetric_time/example_2.jpg)
+![Cross-view stereograph of a KIFS fractal](/projects/volumetric_time/stereograph/example_2.jpg)
 
 I wanted to play with different dimensions because of the way this display uses time and space to turn 2D images into 3D. I added a simple one-sided Möbius loop, torus knots, and the one-sided Klein bottle.
 
-![stereoscopic photo of a Klein bottle](/projects/volumetric_time/example_3.jpg)
+![Cross-view stereograph of a Klein bottle](/projects/volumetric_time/stereograph/example_3.jpg)
 
 I included the 3D shadow of a 4D hypercube or tesseract, and other four-dimensional analogues of Platonic solids like the polyoctahedron or the hyperdodecahedron. 
 
-![stereoscopic photo of a hyperdodecahedron](/projects/volumetric_time/example_4.jpg)
+![Cross-view stereograph of a hyperdodecahedron](/projects/volumetric_time/stereograph/example_4.jpg)
 
 The collection also includes four-dimensional fractals, such as the quaternion Julia fractal, and other higher-dimensional forms such as Calabi–Yau manifolds.
 
-![stereoscopic photo of a Calabi-Yau manifold](/projects/volumetric_time/example_5.jpg)
+![Cross-view stereograph of a Calabi–Yau manifold](/projects/volumetric_time/stereograph/example_5.jpg)
 
 ### Objects
 
@@ -273,9 +370,9 @@ I wanted to add more self-referential images to the installation, so I used an o
 
 To extend this idea beyond the exhibition room, I added a satellite-based 3D reconstruction of the building and broader models of locations in Bremen.
 
-![stereoscopic photo of planet Earth](/projects/volumetric_time/example_8.jpg)
-
 Zooming out further, I also included the entire planet Earth and the planets and other objects in the solar system.
+
+![Cross-view stereograph of Earth](/projects/volumetric_time/stereograph/example_8.jpg)
 
 ### Universe
 
@@ -283,7 +380,7 @@ Zooming out further, I also included the entire planet Earth and the planets and
 
 I used data from the DESI (Dark Energy Spectroscopic Instrument) to visualize the deeper structure of the universe. I converted the redshift data into a point cloud, where each point represents one galaxy. When I sliced through this point cloud at distances below about 500 megaparsecs, structures of the cosmic web became visible.
 
-![stereoscopic photo of cosmic web structure](/projects/volumetric_time/example_9.jpg)
+![Cross-view stereograph of the cosmic web from DESI data](/projects/volumetric_time/stereograph/example_9.jpg)
 
 The process of light-painting a 3D object with a moving slice allows one to understand the inner structure of that object better. Seeing the cross-sections of the galaxy point clouds reveals the cosmic web structure, but with the motion and accumulating light trail, one gets a better understanding of its true form.
 
@@ -292,11 +389,11 @@ The process of light-painting a 3D object with a moving slice allows one to unde
 Computed tomography scans can reveal the inner workings of objects, and one way of viewing them is by moving a slice through space. This made them a good candidate for this display. I experimented with medical and industrial scans. I used Lumafield’s Voyager analysis software to render moving slices of various X-ray example scans.
 An X-ray scan of a foam sample revealed a cell-like structure that reminded me of the cosmic web.
 
-![stereoscopic photo of X-ray scanned foam structure](/projects/volumetric_time/example_10.jpg)
+![Cross-view stereograph of an X-ray scanned foam sample](/projects/volumetric_time/stereograph/example_10.jpg)
 
 Another interesting scan was of the Apple Vision Pro mixed-reality headset.
 
-![stereoscopic photo of Apple Vision Pro AR headset](/projects/volumetric_time/example_11.jpg)
+![Cross-view stereograph of an Apple Vision Pro headset](/projects/volumetric_time/stereograph/example_11.jpg)
 
 The scan collection includes electronics such as cameras, lightbulbs, razors, and drones, as well as medical scans, plants, animals, shells, fruits, vegetables, and fossils.
 
@@ -306,7 +403,7 @@ The scan collection includes electronics such as cameras, lightbulbs, razors, an
 
 Normal 2D videos can also become volumes when they are moved through space as they play. In these sequences, time becomes a spatial dimension, and change becomes visible as a shape. I mostly used videos with black backgrounds, for example, a Newton’s cradle, a blooming flower, an exploding firework, and a slime mold growing in a Petri dish.
 
-![stereoscopic photo of the motion of a Newton’s cradle](/projects/volumetric_time/example_13.jpg)
+![Cross-view stereograph of a Newton’s cradle in motion](/projects/volumetric_time/stereograph/example_13.jpg)
 
 For videos without black backgrounds, I experimented with extracting only the motion beforehand, by subtracting the pixels of the current frame from the pixels of the previous frame. Unchanged areas became black while moving areas became visible in color. This made it possible to create time volumes from the motion itself rather than from the full image.
 
@@ -314,7 +411,7 @@ For videos without black backgrounds, I experimented with extracting only the mo
 
 I also made some animations of 2D shapes moving in regular repeating patterns, which became spiral and symmetrical 3D shapes. Using particle simulations produced abstract sculptures, where the motion of the colliding particles became the 3D pattern. 
 
-![particle simulation](/projects/volumetric_time/example_15.jpg)
+![Cross-view stereograph of a tree-like form made with a particle simulation](/projects/volumetric_time/stereograph/example_15.jpg)
 
 Another experiment used the display volume as a way to visualize time scales and datasets. To visualize the geologic timescale, I created a cuboid of the display volume size, colored using the standard color codes of the Commission for the Geological Map of the World. I also used the vertical axis as a time axis for a global average temperature visualization, where each coil represents a year, and the radius represents the temperature deviation from the 1951-1980 baseline.
 
@@ -357,3 +454,55 @@ To make the installation more interactive, I could add a camera that captures an
 The current version already demonstrates the basic principle, but future versions could make the system quieter, more portable, more optically controlled, and more responsive.
 
 </ProjectAccordion>
+
+<style scoped>
+.stacked-video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.stacked-video-actions button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--site-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.stacked-video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.stacked-video-grid figure {
+  margin: 0;
+}
+
+.stacked-video-grid video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #000;
+  border-radius: 4px;
+}
+
+.stacked-video-grid figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .stacked-video-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

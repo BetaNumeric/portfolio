@@ -41,10 +41,14 @@ export default defineConfig({
         const title = token.attrGet('title')
         const escapedTitle = title ? md.utils.escapeHtml(title) : ''
         const titleAttr = escapedTitle ? ` title="${escapedTitle}"` : ''
-        const srcExpression = md.utils.escapeHtml(JSON.stringify(withSiteBase(src)))
+        // Add #autoplay to a Markdown video URL to play it in view.
+        const autoplay = src.endsWith('#autoplay')
+        const source = autoplay ? src.slice(0, -'#autoplay'.length) : src
+        const srcExpression = md.utils.escapeHtml(JSON.stringify(withSiteBase(source)))
         const srcAttr = `:src="${srcExpression}"`
+        const playback = autoplay ? 'v-play-in-view preload="none"' : 'preload="metadata"'
 
-        return `<video ${srcAttr} class="md-inline-video" controls loop muted playsinline preload="metadata" aria-label="${escapedAlt}"${titleAttr}></video>`
+        return `<video ${srcAttr} class="md-inline-video" controls loop muted playsinline ${playback} aria-label="${escapedAlt}"${titleAttr}></video>`
       }
     }
   },

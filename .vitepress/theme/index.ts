@@ -5,6 +5,7 @@ import ProjectAccordion from './components/ProjectAccordion.vue'
 import ProjectIntro from './components/ProjectIntro.vue'
 import ModelEmbed from './components/ModelEmbed.vue'
 import ExternalEmbed from './components/ExternalEmbed.vue'
+import { playInView } from './utils/playInView'
 import type { Theme } from 'vitepress'
 import './style.css'
 
@@ -18,5 +19,6 @@ export default {
     app.component('AboutScene', AboutScene)
     app.component('ModelEmbed', ModelEmbed)
     app.component('ExternalEmbed', ExternalEmbed)
+    app.directive('play-in-view', playInView)
   }
 } satisfies Theme

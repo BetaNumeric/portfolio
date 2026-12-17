@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provide, ref, shallowRef, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import { data as projectsData } from './projects.data.mjs'
 import TimeScaleEmbed from './components/TimeScaleEmbed.vue'
@@ -7,6 +7,7 @@ import AlgorithmicDrawingEmbed from './components/AlgorithmicDrawingEmbed.vue'
 import LumaHeroEmbed from './components/LumaHeroEmbed.vue'
 import { installArrowKeyScroll } from './utils/arrowKeyScroll'
 import { installSmoothWheelScroll } from './utils/smoothWheelScroll'
+import { projectVideoGalleryKey, type ProjectVideo } from './utils/projectVideoGallery'
 import { activeExternalContentCount, allExternalContentAllowed, disableExternalContent, restoreExternalContentConsent, syncExternalContentConsent } from './utils/externalContent'
 
 const interactiveHomeHeroUnavailable = ref(false)
@@ -264,6 +265,8 @@ const galleryMedia = computed<string[]>(() => {
 // Lightbox Logic
 const lightboxIndex = ref<number | null>(null)
 const isLightboxOpen = computed(() => lightboxIndex.value !== null)
+const videoGallery = shallowRef<readonly ProjectVideo[] | null>(null)
+const lightboxLength = computed(() => videoGallery.value?.length ?? galleryMedia.value.length)
 const transitionDirection = ref('next')
 const prefersReducedMotion = ref(false)
 const lightboxDialog = ref<HTMLElement | null>(null)
@@ -346,6 +349,7 @@ const closeLightbox = (restoreFocus = true) => {
   }
   previousBodyOverflow = ''
   lightboxIndex.value = null
+  videoGallery.value = null
   window.removeEventListener('keydown', handleKeydown)
   isDragging.value = false
   dragStartX.value = 0
@@ -359,15 +363,15 @@ const closeLightbox = (restoreFocus = true) => {
 }
 
 const nextImage = () => {
-  if (lightboxIndex.value === null || !galleryMedia.value.length) return
+  if (lightboxIndex.value === null || !lightboxLength.value) return
   transitionDirection.value = 'next'
-  lightboxIndex.value = (lightboxIndex.value + 1) % galleryMedia.value.length
+  lightboxIndex.value = (lightboxIndex.value + 1) % lightboxLength.value
 }
 
 const prevImage = () => {
-  if (lightboxIndex.value === null || !galleryMedia.value.length) return
+  if (lightboxIndex.value === null || !lightboxLength.value) return
   transitionDirection.value = 'prev'
-  lightboxIndex.value = (lightboxIndex.value - 1 + galleryMedia.value.length) % galleryMedia.value.length
+  lightboxIndex.value = (lightboxIndex.value - 1 + lightboxLength.value) % lightboxLength.value
 }
 
 const handleKeydown = (e: KeyboardEvent) => {
@@ -375,11 +379,11 @@ const handleKeydown = (e: KeyboardEvent) => {
     e.preventDefault()
     closeLightbox()
   }
-  if (e.key === 'ArrowRight') {
+  if (e.key === 'ArrowRight' && !(e.target instanceof HTMLVideoElement)) {
     e.preventDefault()
     nextImage()
   }
-  if (e.key === 'ArrowLeft') {
+  if (e.key === 'ArrowLeft' && !(e.target instanceof HTMLVideoElement)) {
     e.preventDefault()
     prevImage()
   }
@@ -407,9 +411,22 @@ const isVideoPreview = (preview?: string) => {
   return videoPreviewPattern.test(preview)
 }
 
+provide(projectVideoGalleryKey, {
+  isOpen: isLightboxOpen,
+  open(videos, index, event) {
+    videoGallery.value = videos
+    openLightbox(index, event)
+  },
+})
+
+const currentLightboxVideo = computed(() => {
+  if (lightboxIndex.value === null) return undefined
+  return videoGallery.value?.[lightboxIndex.value]
+})
+
 const currentLightboxMedia = computed(() => {
   if (lightboxIndex.value === null) return undefined
-  return galleryMedia.value[lightboxIndex.value]
+  return currentLightboxVideo.value?.src ?? galleryMedia.value[lightboxIndex.value]
 })
 
 const isActive = (link: string) => {
@@ -878,13 +895,13 @@ const handleLeave = (event: MouseEvent) => {
                 class="gallery-lightbox"
                 role="dialog"
                 aria-modal="true"
-                :aria-label="`${frontmatter.title} gallery`"
+                :aria-label="`${frontmatter.title} ${videoGallery ? 'video gallery' : 'gallery'}`"
                 @click.self="handleBackdropClick"
               >
                  <button ref="lightboxCloseButton" class="lightbox-close" type="button" aria-label="Close gallery" @click="closeLightbox()">&times;</button>
                  
                 <div class="lightbox-main" @click.self="handleBackdropClick">
-                   <button class="lightbox-nav prev" @click.stop="prevImage" aria-label="Previous image">
+                   <button class="lightbox-nav prev" @click.stop="prevImage" :aria-label="videoGallery ? 'Previous video' : 'Previous image'">
                      <img :src="withBase('/assets/icons/chevron_w.svg')" alt="" />
                    </button>
                    
@@ -912,7 +929,7 @@ const handleLeave = (event: MouseEvent) => {
                           playsinline
                           preload="metadata"
                           controls
-                          aria-label="Gallery video"
+                          :aria-label="currentLightboxVideo?.title ?? 'Gallery video'"
                         ></video>
                         <img
                           v-else-if="currentLightboxMedia"
@@ -926,12 +943,13 @@ const handleLeave = (event: MouseEvent) => {
                       </Transition>
                     </div>
                    
-                   <button class="lightbox-nav next" @click.stop="nextImage" aria-label="Next image">
+                   <button class="lightbox-nav next" @click.stop="nextImage" :aria-label="videoGallery ? 'Next video' : 'Next image'">
                      <img :src="withBase('/assets/icons/chevron_w.svg')" alt="" />
                    </button>
                  </div>
                  
-                 <div class="lightbox-thumbnails">
+                 <p v-if="currentLightboxVideo" class="lightbox-caption" aria-live="polite">{{ currentLightboxVideo.title }}</p>
+                 <div v-else class="lightbox-thumbnails">
                     <button
                       v-for="(media, index) in galleryMedia"
                       :key="`${media}-${index}`"
