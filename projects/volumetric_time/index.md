@@ -9,8 +9,14 @@ previewMedia: /projects/volumetric_time/exhibition_loop.gif
 gallery:
   - /projects/volumetric_time/volumetric_mandelbulb.jpg
   - /projects/volumetric_time/image/mandelbulb_close_up.jpg
-  - /projects/volumetric_time/image/calabi–yau_manifold.jpg
   - /projects/volumetric_time/image/particle_tree.jpg
+  - /projects/volumetric_time/image/calabi–yau_manifold.jpg
+  - /projects/volumetric_time/image/24-cell.jpg
+  - /projects/volumetric_time/image/klein_bottle.jpg
+  - /projects/volumetric_time/image/foam.jpg
+  - /projects/volumetric_time/image/voronoi_sphere.jpg
+  - /projects/volumetric_time/image/earth.jpg
+  - /projects/volumetric_time/image/solar_system.jpg
 ---
 
 <script setup lang="ts">
