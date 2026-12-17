@@ -96,7 +96,7 @@ I liked the idea of making movements that are too slow to be perceived by humans
 
 Instead of trying to create persistence of vision in the human eye, the project uses a monitor that slowly moves vertically through space. While the monitor moves, it displays a sequence of image slices. When this movement is photographed with a long exposure, the individual slices accumulate into one image and appear as a three-dimensional volume.
 
-![Mandelbulb close-up](/projects/volumetric_time/video/4k/mandelbulb_close_up.mp4#autoplay)
+![Mandelbulb close-up](/projects/volumetric_time/video/hd/mandelbulb_close_up.mp4#autoplay)
 
 The focus is not only on seeing a finished 3D shape, but on making the process visible. A two-dimensional image becomes a spatial structure through motion, time, and photography.
 
